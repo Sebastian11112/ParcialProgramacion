@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análisis de Datos con Binning</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts y Font Awesome para iconos -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Montserrat', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            background: #fff;
+            border-radius: 18px;
+            box-shadow: 0 8px 32px rgba(44, 62, 80, 0.15);
+            padding: 32px 28px 24px 28px;
+            position: relative;
+        }
+        h1 {
+            text-align: center;
+            color: #2d6cdf;
+            font-size: 2.6rem;
+            margin-bottom: 18px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        h2 {
+            color: #2d6cdf;
+            font-size: 1.4rem;
+            margin-top: 36px;
+            margin-bottom: 12px;
+            font-weight: 600;
+            border-left: 4px solid #2d6cdf;
+            padding-left: 10px;
+        }
+        .input-section {
+            background: linear-gradient(90deg, #e0eafc 0%, #cfdef3 100%);
+            border-radius: 12px;
+            padding: 18px 0 18px 0;
+            margin-bottom: 28px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(44, 62, 80, 0.07);
+        }
+        label {
+            font-weight: 600;
+            margin-right: 10px;
+            font-size: 1.1rem;
+            color: #2d6cdf;
+        }
+        input[type="number"] {
+            padding: 10px;
+            width: 120px;
+            border: 1.5px solid #2d6cdf;
+            border-radius: 6px;
+            font-size: 1rem;
+            margin-right: 10px;
+            transition: border-color 0.2s;
+        }
+        input[type="number"]:focus {
+            border-color: #1b4fa0;
+            outline: none;
+        }
+        button {
+            padding: 10px 24px;
+            background: linear-gradient(90deg, #2d6cdf 0%, #4f8cff 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(44, 62, 80, 0.07);
+            transition: background 0.2s, transform 0.2s;
+        }
+        button:hover {
+            background: linear-gradient(90deg, #1b4fa0 0%, #2d6cdf 100%);
+            transform: translateY(-2px) scale(1.04);
+        }
+        .section-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 32px;
+        }
+        .section-title h2 {
+            margin: 0;
+            border: none;
+            padding-left: 0;
+        }
+        .section-title button {
+            background: #f1f6fb;
+            color: #2d6cdf;
+            border: 1px solid #2d6cdf;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            padding: 7px 16px;
+            font-weight: 600;
+            transition: background 0.2s, color 0.2s;
+        }
+        .section-title button:hover {
+            background: #2d6cdf;
+            color: #fff;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 8px rgba(44, 62, 80, 0.07);
+            background: #f8fbff;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        th, td {
+            border: none;
+            padding: 12px 8px;
+            text-align: center;
+            font-size: 0.98rem;
+        }
+        th {
+            background: #2d6cdf;
+            color: white;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        tr:nth-child(even) {
+            background-color: #eaf2fb;
+        }
+        tr:hover {
+            background-color: #d6e6fa;
+        }
+        .chart-container {
+            position: relative;
+            height: 370px;
+            margin-bottom: 38px;
+            background: #f8fbff;
+            padding: 18px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(44, 62, 80, 0.07);
+        }
+        .data-section {
+            overflow-x: auto;
+            margin-bottom: 24px;
+            max-height: 420px;
+            overflow-y: auto;
+        }
+        .collapsed {
+            display: none;
+        }
+        footer {
+            text-align: center;
+            margin-top: 38px;
+            padding-top: 18px;
+            border-top: 1px solid #eaf2fb;
+            color: #2d6cdf;
+            font-size: 1.1rem;
+            background: linear-gradient(90deg, #e0eafc 0%, #cfdef3 100%);
+            border-radius: 0 0 18px 18px;
+        }
+        .footer-author {
+            font-weight: 700;
+            color: #1b4fa0;
+            font-size: 1.2rem;
+            margin-top: 8px;
+        }
+        /* Animación de entrada */
+        .container {
+            animation: fadeIn 1.2s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+        /* Responsive */
+        @media (max-width: 900px) {
+            .container { padding: 12px; }
+            h1 { font-size: 2rem; }
+            h2 { font-size: 1.1rem; }
+            .chart-container { height: 260px; padding: 8px;}
+            th, td { font-size: 0.92rem; padding: 8px 4px;}
+        }
+        @media (max-width: 600px) {
+            .container { padding: 4px; }
+            h1 { font-size: 1.2rem; }
+            .chart-container { height: 180px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1><i class="fa-solid fa-chart-line"></i> Análisis de Datos con Binning</h1>
+        
+        <div class="input-section">
+            <label for="factor"><i class="fa-solid fa-sliders"></i> Factor de multiplicación de los coeficientes:</label>
+            <input type="number" id="factor" value="10" step="0.1">
+            <button onclick="calculate()"><i class="fa-solid fa-calculator"></i> Calcular</button>
+        </div>
+
+        <div class="section-title">
+            <h2><i class="fa-solid fa-coins"></i> Coeficientes Generados</h2>
+            <button onclick="toggleSection('coeficientes')"><i class="fa-solid fa-eye"></i> Mostrar/Ocultar</button>
+        </div>
+        <div class="data-section" id="coeficientes-section">
+            <table id="coeficientes-table">
+                <thead>
+                    <tr>
+                        <th>Coeficiente</th>
+                        <th>Y1</th>
+                        <th>Y2</th>
+                        <th>Y3</th>
+                        <th>Y4</th>
+                        <th>Y5</th>
+                        <th>Y6</th>
+                        <th>Y7</th>
+                    </tr>
+                </thead>
+                <tbody id="coeficientes-body">
+                    <!-- Los coeficientes se generaran aquí, se supone-->
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section-title">
+            <h2><i class="fa-solid fa-table"></i> Datos Calculados (Primeras 10 filas)</h2>
+            <button onclick="toggleSection('datos')"><i class="fa-solid fa-eye"></i> Mostrar/Ocultar</button>
+        </div>
+        <div class="data-section" id="datos-section">
+            <table id="data-table">
+                <thead>
+                    <tr>
+                        <th>X</th>
+                        <th>Y1</th>
+                        <th>Y2</th>
+                        <th>Y3</th>
+                        <th>Y4</th>
+                        <th>Y5</th>
+                        <th>Y6</th>
+                        <th>Y7</th>
+                        <th>Y Sumatoria</th>
+                    </tr>
+                </thead>
+                <tbody id="data-body">
+                    <!-- Los datos se generaran aqui -->
+                </tbody>
+            </table>
+        </div>
+
+        <h2><i class="fa-solid fa-list"></i> Lista completa de X y Y Normalizado</h2>
+        <div class="data-section" id="ynorm-list-section">
+            <table id="ynorm-table">
+                <thead>
+                    <tr>
+                        <th>X</th>
+                        <th>X Normalizado</th>
+                        <th>Y Normalizado</th>
+                    </tr>
+                </thead>
+                <tbody id="ynorm-body">
+                    <!-- Los datos se generarán aquí -->
+                </tbody>
+            </table>
+        </div>
+
+        <h2><i class="fa-solid fa-chart-area"></i> Gráfico Y Normalizado</h2>
+        <div class="chart-container">
+            <canvas id="normalized-chart"></canvas>
+        </div>
+
+        <div class="section-title">
+            <h2><i class="fa-solid fa-table"></i> Tabla Y Rango 0.1</h2>
+            <button onclick="toggleSection('bin01')"><i class="fa-solid fa-eye"></i> Mostrar/Ocultar</button>
+        </div>
+        <div class="data-section" id="bin01-section">
+            <table id="bin01-table">
+                <thead>
+                    <tr>
+                        <th>Xa</th>
+                        <th>Xb</th>
+                        <th>X Centro</th>
+                        <th>Y Promedio</th>
+                    </tr>
+                </thead>
+                <tbody id="bin01-body">
+                    <!-- Los datos de binning 0.1 se generaran aquí -->
+                </tbody>
+            </table>
+        </div>
+
+        <h2><i class="fa-solid fa-chart-area"></i> Gráfico Y Rango 0.1</h2>
+        <div class="chart-container">
+            <canvas id="bin01-chart"></canvas>
+        </div>
+
+        <div class="section-title">
+            <h2><i class="fa-solid fa-table"></i> Tabla Y Rango 0.05</h2>
+            <button onclick="toggleSection('bin005')"><i class="fa-solid fa-eye"></i> Mostrar/Ocultar</button>
+        </div>
+        <div class="data-section" id="bin005-section">
+            <table id="bin005-table">
+                <thead>
+                    <tr>
+                        <th>Xa</th>
+                        <th>Xb</th>
+                        <th>X Centro</th>
+                        <th>Y Promedio</th>
+                    </tr>
+                </thead>
+                <tbody id="bin005-body">
+                    <!-- Los datos de binning 0.05 se generarán aquí -->
+                </tbody>
+            </table>
+        </div>
+
+        <h2><i class="fa-solid fa-chart-area"></i> Gráfico Y Rango 0.05</h2>
+        <div class="chart-container">
+            <canvas id="bin005-chart"></canvas>
+        </div>
+
+        <h2><i class="fa-solid fa-layer-group"></i> Gráfico Combinado</h2>
+        <div class="chart-container">
+            <canvas id="combined-chart"></canvas>
+        </div>
+
+        <footer>
+            <p>Análisis de Datos con Agrupamiento por Rangos (Binning) - Todos los cálculos se realizan en tiempo real en el navegador</p>
+            <div class="footer-author">
+                <i class="fa-solid fa-user"></i> Sebastian Castro Sinisterra
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Variables globales para almacenar los datos y gráficos
+        let data = [];
+        let normalizedData = [];
+        let bin01Data = [];
+        let bin005Data = [];
+        let charts = {};
+
+        // Función para alternar la visibilidad de las secciones
+        function toggleSection(section) {
+            const sectionElement = document.getElementById(`${section}-section`);
+            sectionElement.classList.toggle('collapsed');
+        }
+
+        // Función principal de cálculo
+        function calculate() {
+            const factor = parseFloat(document.getElementById('factor').value);
+            
+            // 1. Generar coeficientes
+            const coeficientes = generateCoefficients(factor);
+            displayCoefficients(coeficientes);
+            
+            // 2. Calcular datos
+            data = calculateData(coeficientes);
+            displayData(data);
+            
+            // 3. Normalizar datos
+            normalizedData = normalizeData(data);
+            showYNormList(normalizedData);
+            
+            // 4. Realizar binning
+            bin01Data = performBinning(normalizedData, 0.1);
+            bin005Data = performBinning(normalizedData, 0.05);
+            
+            displayBinningData(bin01Data, 'bin01');
+            displayBinningData(bin005Data, 'bin005');
+            
+            // 5. Crear gráficos
+            createCharts();
+        }
+
+        // Generar coeficientes aleatorios
+        function generateCoefficients(factor) {
+            const coeficientes = {
+                amplitud: [],
+                frecuencia: [],
+                fase: []
+            };
+            
+            for (let i = 0; i < 7; i++) {
+                coeficientes.amplitud.push((Math.random() - Math.random()) * factor);
+                coeficientes.frecuencia.push((Math.random() - Math.random()) * factor);
+                coeficientes.fase.push((Math.random() - Math.random()) * factor);
+            }
+            
+            return coeficientes;
+        }
+
+        // Mostrar coeficientes en la tabla
+        function displayCoefficients(coeficientes) {
+            const tableBody = document.getElementById('coeficientes-body');
+            tableBody.innerHTML = '';
+            
+            const row = document.createElement('tr');
+            const amplitudCell = document.createElement('td');
+            amplitudCell.textContent = 'Amplitud';
+            row.appendChild(amplitudCell);
+            for (let i = 0; i < 7; i++) {
+                const cell = document.createElement('td');
+                cell.textContent = coeficientes.amplitud[i].toFixed(4);
+                row.appendChild(cell);
+            }
+            tableBody.appendChild(row);
+            
+            const frecuenciaRow = document.createElement('tr');
+            const frecuenciaCell = document.createElement('td');
+            frecuenciaCell.textContent = 'Frecuencia';
+            frecuenciaRow.appendChild(frecuenciaCell);
+            for (let i = 0; i < 7; i++) {
+                const cell = document.createElement('td');
+                cell.textContent = coeficientes.frecuencia[i].toFixed(4);
+                frecuenciaRow.appendChild(cell);
+            }
+            tableBody.appendChild(frecuenciaRow);
+            
+            const faseRow = document.createElement('tr');
+            const faseCell = document.createElement('td');
+            faseCell.textContent = 'Fase';
+            faseRow.appendChild(faseCell);
+            for (let i = 0; i < 7; i++) {
+                const cell = document.createElement('td');
+                cell.textContent = coeficientes.fase[i].toFixed(4);
+                faseRow.appendChild(cell);
+            }
+            tableBody.appendChild(faseRow);
+        }
+
+        // Calcular datos basados en los coeficientes
+        function calculateData(coeficientes) {
+            const result = [];
+            for (let x = 0; x <= 360; x++) {
+                const row = { x: x, y: [] };
+                let sumY = 0;
+                for (let i = 0; i < 7; i++) {
+                    const radians = (coeficientes.frecuencia[i] * x + coeficientes.fase[i]) * Math.PI / 180;
+                    const yValue = coeficientes.amplitud[i] * Math.sin(radians);
+                    row.y.push(yValue);
+                    sumY += yValue;
+                }
+                row.sumY = sumY;
+                result.push(row);
+            }
+            return result;
+        }
+
+        // Mostrar datos en la tabla (solo primeras 10 filas)
+        function displayData(data) {
+            const tableBody = document.getElementById('data-body');
+            tableBody.innerHTML = '';
+            for (let i = 0; i < 10; i++) {
+                const rowData = data[i];
+                const row = document.createElement('tr');
+                const xCell = document.createElement('td');
+                xCell.textContent = rowData.x;
+                row.appendChild(xCell);
+                for (let j = 0; j < 7; j++) {
+                    const yCell = document.createElement('td');
+                    yCell.textContent = rowData.y[j].toFixed(4);
+                    row.appendChild(yCell);
+                }
+                const sumYCell = document.createElement('td');
+                sumYCell.textContent = rowData.sumY.toFixed(4);
+                row.appendChild(sumYCell);
+                const xNormCell = document.createElement('td');
+                const yNormCell = document.createElement('td');
+                row.appendChild(xNormCell);
+                row.appendChild(yNormCell);
+                tableBody.appendChild(row);
+            }
+        }
+
+        // Normalizar datos
+        function normalizeData(data) {
+            let xMin = data[0].x;
+            let xMax = data[data.length - 1].x;
+            let yMin = data[0].sumY;
+            let yMax = data[0].sumY;
+            for (let i = 1; i < data.length; i++) {
+                if (data[i].sumY < yMin) yMin = data[i].sumY;
+                if (data[i].sumY > yMax) yMax = data[i].sumY;
+            }
+            const normalized = [];
+            for (let i = 0; i < data.length; i++) {
+                const xNorm = (data[i].x - xMin) / (xMax - xMin);
+                const yNorm = (data[i].sumY - yMin) / (yMax - yMin);
+                normalized.push({
+                    x: data[i].x,
+                    y: data[i].sumY,
+                    xNorm: xNorm,
+                    yNorm: yNorm
+                });
+            }
+            return normalized;
+        }
+
+        // Realizar binning
+        function performBinning(normalizedData, binSize) {
+            const bins = [];
+            for (let i = 0; i < 1; i += binSize) {
+                const xa = i;
+                const xb = i + binSize;
+                const xCenter = (xa + xb) / 2;
+                const pointsInBin = normalizedData.filter(d => d.xNorm >= xa && d.xNorm <= xb);
+                let yAvg = 0;
+                if (pointsInBin.length > 0) {
+                    yAvg = pointsInBin.reduce((sum, d) => sum + d.yNorm, 0) / pointsInBin.length;
+                }
+                bins.push({
+                    xa: xa,
+                    xb: xb,
+                    xCenter: xCenter,
+                    yAvg: yAvg
+                });
+            }
+            return bins;
+        }
+
+        // Mostrar datos de binning en la tabla
+        function displayBinningData(binData, elementId) {
+            const tableBody = document.getElementById(`${elementId}-body`);
+            tableBody.innerHTML = '';
+            for (const bin of binData) {
+                const row = document.createElement('tr');
+                const xaCell = document.createElement('td');
+                xaCell.textContent = bin.xa.toFixed(2);
+                row.appendChild(xaCell);
+                const xbCell = document.createElement('td');
+                xbCell.textContent = bin.xb.toFixed(2);
+                row.appendChild(xbCell);
+                const xCenterCell = document.createElement('td');
+                xCenterCell.textContent = bin.xCenter.toFixed(2);
+                row.appendChild(xCenterCell);
+                const yAvgCell = document.createElement('td');
+                yAvgCell.textContent = bin.yAvg.toFixed(4);
+                row.appendChild(yAvgCell);
+                tableBody.appendChild(row);
+            }
+        }
+
+        // Crear todos los gráficos
+        function createCharts() {
+            createNormalizedChart();
+            createBinChart('bin01', 'Gráfico Y Rango 0.1');
+            createBinChart('bin005', 'Gráfico Y Rango 0.05');
+            createCombinedChart();
+        }
+
+        // Crear gráfico de datos normalizados
+        function createNormalizedChart() {
+            const ctx = document.getElementById('normalized-chart').getContext('2d');
+            if (charts.normalized) charts.normalized.destroy();
+            charts.normalized = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: normalizedData.map(d => d.xNorm.toFixed(2)),
+                    datasets: [{
+                        label: 'Y Normalizado',
+                        data: normalizedData.map(d => d.yNorm),
+                        borderColor: '#2d6cdf',
+                        backgroundColor: 'rgba(45, 108, 223, 0.18)',
+                        borderWidth: 2,
+                        pointRadius: 0,
+                        fill: true,
+                        tension: 0.35
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            title: { display: true, text: 'X Normalizado' }
+                        },
+                        y: {
+                            title: { display: true, text: 'Y Normalizado' },
+                            min: 0,
+                            max: 1
+                        }
+                    }
+                }
+            });
+        }
+
+        // Crear gráfico de binning
+        function createBinChart(binType, title) {
+            const ctx = document.getElementById(`${binType}-chart`).getContext('2d');
+            const binData = binType === 'bin01' ? bin01Data : bin005Data;
+            if (charts[binType]) charts[binType].destroy();
+            charts[binType] = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: binData.map(b => b.xCenter.toFixed(2)),
+                    datasets: [{
+                        label: 'Y Promedio',
+                        data: binData.map(b => b.yAvg),
+                        borderColor: binType === 'bin01' ? '#ff6f61' : '#7c4dff',
+                        backgroundColor: binType === 'bin01' ? 'rgba(255, 111, 97, 0.18)' : 'rgba(124, 77, 255, 0.18)',
+                        borderWidth: 2,
+                        pointRadius: 0,
+                        fill: true,
+                        tension: 0.35
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { title: { display: true, text: 'X Centro' } },
+                        y: { title: { display: true, text: 'Y Promedio' }, min: 0, max: 1 }
+                    },
+                    plugins: {
+                        title: { display: true, text: title }
+                    }
+                }
+            });
+        }
+
+        // Crear gráfico combinado
+        function createCombinedChart() {
+            const ctx = document.getElementById('combined-chart').getContext('2d');
+            if (charts.combined) charts.combined.destroy();
+            charts.combined = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: normalizedData.map(d => d.xNorm.toFixed(2)),
+                    datasets: [
+                        {
+                            label: 'Y Normalizado',
+                            data: normalizedData.map(d => d.yNorm),
+                            borderColor: '#2d6cdf',
+                            backgroundColor: 'rgba(45, 108, 223, 0.18)',
+                            borderWidth: 2,
+                            pointRadius: 0,
+                            fill: true,
+                            tension: 0.35
+                        },
+                        {
+                            label: 'Binning 0.1',
+                            data: bin01Data.map(bin => ({ x: bin.xCenter, y: bin.yAvg })),
+                            borderColor: '#ff6f61',
+                            backgroundColor: 'rgba(255, 111, 97, 0.18)',
+                            borderWidth: 2,
+                            pointRadius: 0,
+                            fill: false,
+                            tension: 0.35,
+                            parsing: { xAxisKey: 'x', yAxisKey: 'y' }
+                        },
+                        {
+                            label: 'Binning 0.05',
+                            data: bin005Data.map(bin => ({ x: bin.xCenter, y: bin.yAvg })),
+                            borderColor: '#7c4dff',
+                            backgroundColor: 'rgba(124, 77, 255, 0.18)',
+                            borderWidth: 2,
+                            pointRadius: 0,
+                            fill: false,
+                            tension: 0.35,
+                            parsing: { xAxisKey: 'x', yAxisKey: 'y' }
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            type: 'linear',
+                            title: { display: true, text: 'X Normalizado' },
+                            min: 0,
+                            max: 1
+                        },
+                        y: {
+                            title: { display: true, text: 'Y Normalizado' },
+                            min: 0,
+                            max: 1
+                        }
+                    }
+                }
+            });
+        }
+
+        // Mostrar Y Normalizado en la lista
+        function showYNormList(normalizedData) {
+            const tbody = document.getElementById('ynorm-body');
+            tbody.innerHTML = '';
+            normalizedData.forEach(d => {
+                const row = document.createElement('tr');
+                const xCell = document.createElement('td');
+                xCell.textContent = d.x;
+                row.appendChild(xCell);
+                const xNormCell = document.createElement('td');
+                xNormCell.textContent = d.xNorm.toFixed(4);
+                row.appendChild(xNormCell);
+                const yNormCell = document.createElement('td');
+                yNormCell.textContent = d.yNorm.toFixed(4);
+                row.appendChild(yNormCell);
+                tbody.appendChild(row);
+            });
+        }
+
+        // Calcular al cargar la página
+        window.onload = function() {
+            calculate();
+        };
+    </script>
+</body>
+</html>
